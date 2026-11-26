@@ -1,0 +1,134 @@
+{
+  "name": "RAG indexer",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "My rag",
+          "mode": "list",
+          "cachedResultName": "My rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "01e998d4-11b6-4712-b8e6-fd5bdc9d5d39",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "ps0u4PR5RwsO0Ygb",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Rag Indexer",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Upload your file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66ef6da6-4bec-493f-a5d5-6c7ed8445f56",
+      "name": "On form submission",
+      "webhookId": "fad66387-eb4f-4ae7-b11b-d75ae69d7143"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        208
+      ],
+      "id": "c76faa0c-3518-44d9-a684-36dfb85f06cf",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mB1zeESjzlhNNCpj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        208
+      ],
+      "id": "5244f51e-b1d5-4270-8273-f2846ec927f1",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3932cc3e-6b98-44c7-87fe-dae128558748",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "678a3c0720331aad1cb002d999623efe70b7b03ceae98ecc7509c256f0b186de"
+  },
+  "nodeGroups": [],
+  "id": "tAM2z5CnZSsSNxO4",
+  "tags": []
+}

@@ -1,0 +1,233 @@
+{
+  "name": "chatbot retriever",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "52ff2606-655c-4e93-8232-f44626ee652f",
+      "name": "Telegram Trigger",
+      "webhookId": "a64422e6-cf06-4ebc-b039-fdb91642491d",
+      "credentials": {
+        "telegramApi": {
+          "id": "IJ9bTvY3GtnOGmXM",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        0
+      ],
+      "id": "b052339b-4386-4984-98de-209cc7898ff9",
+      "name": "Send a text message",
+      "webhookId": "24e506af-ca7d-4113-98cb-95b3268a9fa1",
+      "credentials": {
+        "telegramApi": {
+          "id": "IJ9bTvY3GtnOGmXM",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Answer the user's query in a single sentence. Make use of the tools available to answer the query if you don't know the answer. don't hallucinate. if you don't know the answer even after that just say you don't know.\n\nuser's query: {{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "7164ae84-b418-499e-a437-7478c8fb2204",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        232,
+        232
+      ],
+      "id": "2dfa018a-f491-4d4e-8a7c-21c8320c069c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "XGNX3Wb0mkuuIiRb",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Searches the internal document knowledge base using semantic similarity to find and retrieve relevant text passages. Use this tool whenever you need facts, policies, or specific context from the uploaded documents to answer the user's question.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "My rag",
+          "mode": "list",
+          "cachedResultName": "My rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        488,
+        232
+      ],
+      "id": "cbbbdb6c-0ab9-48a4-aa50-4c71d12a5275",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "ps0u4PR5RwsO0Ygb",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        568,
+        440
+      ],
+      "id": "6e6ee44b-667c-46a1-b973-ec7a1f0e02f8",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mB1zeESjzlhNNCpj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        232
+      ],
+      "id": "dd944b35-f9b6-4a14-910f-0e548fa8dfaf",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "u10KI8D7z045En1q",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b19413a6-e679-4e42-8270-63400257c322",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "678a3c0720331aad1cb002d999623efe70b7b03ceae98ecc7509c256f0b186de"
+  },
+  "nodeGroups": [],
+  "id": "PnvgNzqZTqMj9Pxt",
+  "tags": []
+}
